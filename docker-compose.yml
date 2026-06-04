@@ -1,0 +1,90 @@
+# docker-compose.yml
+#
+# docker compose up    →  starts Redis + Store Intelligence System
+# All endpoints reachable at http://localhost:8000
+# Dashboard at http://localhost:8000/docs (Swagger UI)
+#
+# Hardware note:
+#   Kafka removed (saves 3-4 GB RAM).  Redis Streams used instead.
+#   YOLOv8s used (not m/l) — 1.5 GB VRAM, safe on 4 GB GTX.
+#   SQLite used (not PostgreSQL/TimescaleDB) — zero config, <50 MB RAM.
+
+version: "3.9"
+
+services:
+
+  # ── Redis (only external service needed) ───────────────────────────────────
+  redis:
+    image: redis:7.2-alpine
+    container_name: si_redis
+    ports:
+      - "6379:6379"
+    command: >
+      redis-server
+        --maxmemory 256mb
+        --maxmemory-policy allkeys-lru
+        --save ""
+        --appendonly no
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ── Store Intelligence App (pipeline + API in one container) ───────────────
+  app:
+    build: .
+    container_name: si_app
+    ports:
+      - "8000:8000"
+    environment:
+      - STORE_ID=ST1008
+      - STORE_NAME=Brigade_Bangalore
+      - CITY=Bangalore
+      - CAMERA_ID=cam-001
+      - PIPELINE__SIMULATION_MODE=true
+      - PIPELINE__SALES_DATA_PATH=/app/data/sales_data.csv
+      - PIPELINE__ASSUMED_CONVERSION_RATE=0.25
+      - STREAMING__REDIS_URL=redis://redis:6379/0
+      - DATABASE__DATABASE_URL=sqlite+aiosqlite:////app/data/store_intelligence.db
+      - DATABASE__SQLITE_WAL=true
+      - API__HOST=0.0.0.0
+      - API__PORT=8000
+      - ANOMALY__CROWD_COUNT_THRESHOLD=15
+      - ANOMALY__LOITER_THRESHOLD_SECONDS=180
+      - ANOMALY__QUEUE_COUNT_THRESHOLD=5
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./data:/app/data          # sales CSV + SQLite DB persisted here
+      - ./outputs:/app/outputs
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+volumes:
+  redis_data:
+
+# ── To use real CCTV / video file: ────────────────────────────────────────────
+# 1. Mount your video:  volumes: - ./your_video.mp4:/app/data/video.mp4
+# 2. Set environment:   PIPELINE__SIMULATION_MODE=false
+#                       PIPELINE__VIDEO_SOURCE=/app/data/video.mp4
+#                       PIPELINE__DEVICE=cpu     # or cuda:0 with NVIDIA runtime
+#
+# For NVIDIA GPU support, add to the app service:
+#   deploy:
+#     resources:
+#       reservations:
+#         devices:
+#           - driver: nvidia
+#             count: 1
+#             capabilities: [gpu]

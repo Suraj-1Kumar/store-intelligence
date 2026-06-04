@@ -1,0 +1,115 @@
+# config/zones.yaml
+# Zones derived from Brigade Road store layout floor plan (10 April 2026).
+# Coordinate system: 1280×640 reference frame (camera covering full store).
+# Dimensions from layout (in mm, proportionally scaled to pixel space):
+#   Store width  ≈ 2594+500+1347+2000+900 = 7341mm → 1280px
+#   Store height ≈ 1110+900+1110 = 3120mm → 640px
+# Origin (0,0) = top-left corner.
+
+store_id: ST1008
+store_name: Brigade_Bangalore
+camera_id: cam-001
+frame_width: 1280
+frame_height: 640
+
+# Brand-to-zone mapping used by the business analytics layer
+brand_zone_map:
+  "Good Vibes":       zone-top-shelf
+  "DERMDOC":          zone-top-shelf
+  "Minimalist":       zone-top-shelf
+  "Aqualogica":       zone-top-shelf
+  "Juicy Chemistry":  zone-top-shelf
+  "COSRX":            zone-top-shelf
+  "Round Lab":        zone-top-shelf
+  "Bare Anatomy":     zone-top-shelf
+  "Foxtale":          zone-top-shelf
+  "Beauty of Joseon": zone-top-shelf
+  "Maybelline":       zone-bottom-shelf
+  "Faces Canada":     zone-bottom-shelf
+  "Lakme":            zone-bottom-shelf
+  "Swiss Beauty":     zone-bottom-shelf
+  "NY Bae":           zone-bottom-shelf
+  "Alps Goodness":    zone-bottom-shelf
+  "Carmesi":          zone-bottom-shelf
+  "Cuffs N Lashes":   zone-bottom-shelf
+  "Renee":            zone-bottom-shelf
+  "GUBB":             zone-bottom-shelf
+  "Neutrogena":       zone-bottom-shelf
+  "Streax":           zone-bottom-shelf
+  "Purplle":          zone-cash-counter
+
+zones:
+  - id: zone-entrance
+    name: Entrance
+    type: entrance
+    color: [0, 200, 100]
+    polygon: [[0,0],[160,0],[160,200],[0,200]]
+    alert_thresholds:
+      max_occupancy: 10
+      loiter_seconds: 90
+
+  - id: zone-top-shelf
+    name: Top Shelf (Korean / DermDoc / Good Vibes)
+    type: aisle
+    color: [180, 100, 200]
+    polygon: [[160,0],[1100,0],[1100,180],[160,180]]
+    alert_thresholds:
+      max_occupancy: 25
+
+  - id: zone-foh
+    name: F.O.H. (Front of House)
+    type: display
+    color: [50, 180, 200]
+    polygon: [[160,180],[620,180],[620,420],[160,420]]
+    alert_thresholds:
+      max_occupancy: 20
+
+  - id: zone-fragrance-nail
+    name: Fragrance & Nail Unit
+    type: aisle
+    color: [200, 100, 50]
+    polygon: [[280,200],[430,200],[430,420],[280,420]]
+    alert_thresholds:
+      max_occupancy: 8
+      loiter_seconds: 300
+
+  - id: zone-makeup-unit
+    name: Makeup Island
+    type: display
+    color: [200, 50, 150]
+    polygon: [[560,200],[820,200],[820,420],[560,420]]
+    alert_thresholds:
+      max_occupancy: 12
+
+  - id: zone-bottom-shelf
+    name: Bottom Shelf (Maybelline / Faces Canada / NY Bae)
+    type: aisle
+    color: [80, 130, 220]
+    polygon: [[160,420],[1100,420],[1100,640],[160,640]]
+    alert_thresholds:
+      max_occupancy: 30
+
+  - id: zone-cash-counter
+    name: Cash Counter (Checkout)
+    type: checkout
+    color: [0, 100, 220]
+    polygon: [[1100,180],[1280,180],[1280,500],[1100,500]]
+    alert_thresholds:
+      max_occupancy: 8
+      queue_length: 5
+
+  - id: zone-accessories-pmu
+    name: Accessories & PMU
+    type: display
+    color: [50, 200, 150]
+    polygon: [[1100,0],[1280,0],[1280,180],[1100,180]]
+    alert_thresholds:
+      max_occupancy: 6
+
+  - id: zone-exit
+    name: Exit
+    type: exit
+    color: [0, 0, 180]
+    polygon: [[0,420],[160,420],[160,640],[0,640]]
+    alert_thresholds:
+      max_occupancy: 8

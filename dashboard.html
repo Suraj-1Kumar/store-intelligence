@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Purplle Store Intelligence — Brigade Road</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0f1117;--bg2:#1a1d27;--bg3:#22263a;
+    --border:#2e3350;--text:#e8eaf0;--text2:#9ba3c7;--text3:#5c6490;
+    --green:#1db97a;--blue:#4f8ef7;--purple:#9f7cf7;
+    --orange:#f0a030;--red:#e84c4c;--pink:#e060a0;
+  }
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;min-height:100vh}
+  
+  /* TOP BAR */
+  .topbar{display:flex;align-items:center;justify-content:space-between;
+    padding:14px 24px;border-bottom:1px solid var(--border);background:var(--bg2)}
+  .brand{font-size:16px;font-weight:600;letter-spacing:-.3px}
+  .brand span{color:var(--purple)}
+  .live{display:flex;align-items:center;gap:6px;font-size:12px;
+    background:#1a2e1a;color:var(--green);padding:4px 10px;border-radius:20px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--green);
+    animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.2}}
+  .clock{font-size:13px;color:var(--text2);font-family:monospace}
+  .mode-badge{font-size:11px;padding:3px 8px;border-radius:10px;
+    background:#1a1e35;color:var(--blue);font-family:monospace}
+
+  /* LAYOUT */
+  .page{padding:18px 24px;display:flex;flex-direction:column;gap:16px}
+  .row{display:grid;gap:14px}
+  .row-4{grid-template-columns:repeat(4,1fr)}
+  .row-3{grid-template-columns:repeat(3,1fr)}
+  .row-2{grid-template-columns:1fr 1fr}
+
+  /* CARDS */
+  .card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px}
+  .card-title{font-size:11px;color:var(--text3);text-transform:uppercase;
+    letter-spacing:.8px;font-family:monospace;margin-bottom:12px}
+  .kpi-val{font-size:30px;font-weight:600;line-height:1}
+  .kpi-sub{font-size:12px;color:var(--text2);margin-top:5px;font-family:monospace}
+  .green{color:var(--green)} .blue{color:var(--blue)}
+  .purple{color:var(--purple)} .orange{color:var(--orange)} .red{color:var(--red)}
+
+  /* STATUS INDICATOR */
+  .status-bar{display:flex;gap:10px;align-items:center;padding:8px 16px;
+    background:var(--bg3);border-radius:8px;font-size:12px;font-family:monospace}
+  .s-dot{width:8px;height:8px;border-radius:50%}
+  .s-ok{background:var(--green)} .s-err{background:var(--red)} .s-warn{background:var(--orange)}
+
+  /* FUNNEL */
+  .funnel-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .f-label{font-size:12px;color:var(--text2);width:160px;flex-shrink:0}
+  .f-track{flex:1;height:24px;background:var(--bg3);border-radius:4px;overflow:hidden}
+  .f-fill{height:24px;border-radius:4px;display:flex;align-items:center;
+    justify-content:flex-end;padding-right:10px;font-size:11px;
+    font-weight:600;transition:width .8s ease;color:#fff;font-family:monospace}
+  .f-count{width:45px;text-align:right;font-size:12px;font-family:monospace;color:var(--text2)}
+
+  /* ZONES */
+  .zone-item{margin-bottom:10px}
+  .zone-top{display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px}
+  .zone-name{color:var(--text)}
+  .zone-count{font-family:monospace;color:var(--text2)}
+  .bar-bg{height:5px;background:var(--bg3);border-radius:3px}
+  .bar-fill{height:5px;border-radius:3px;transition:width .5s}
+
+  /* ANOMALY FEED */
+  .feed{max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+  .feed::-webkit-scrollbar{width:3px}
+  .feed::-webkit-scrollbar-thumb{background:var(--border)}
+  .a-item{display:flex;gap:10px;padding:10px 12px;border-radius:8px;
+    border:1px solid var(--border);font-size:12px;align-items:flex-start}
+  .a-icon{width:24px;height:24px;border-radius:50%;display:flex;
+    align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+  .sev-critical .a-icon{background:#3d1010;color:var(--red)}
+  .sev-high .a-icon{background:#3d2510;color:var(--orange)}
+  .sev-medium .a-icon{background:#10203d;color:var(--blue)}
+  .sev-low .a-icon{background:#1a1e35;color:var(--text2)}
+  .a-desc{line-height:1.4;margin-bottom:2px}
+  .a-meta{font-size:10px;color:var(--text3);font-family:monospace}
+  .sev-tag{font-size:9px;padding:1px 5px;border-radius:8px;
+    font-family:monospace;font-weight:600;margin-right:5px}
+  .sev-critical .sev-tag{background:#3d1010;color:var(--red)}
+  .sev-high .sev-tag{background:#3d2510;color:var(--orange)}
+  .sev-medium .sev-tag{background:#10203d;color:var(--blue)}
+  .sev-low .sev-tag{background:#1a1e35;color:var(--text2)}
+  .no-data{font-size:12px;color:var(--text3);text-align:center;padding:20px 0;font-family:monospace}
+
+  /* HEATMAP */
+  .heatmap{display:grid;grid-template-columns:repeat(32,1fr);
+    gap:1px;border-radius:6px;overflow:hidden;aspect-ratio:2/1}
+  .hm-cell{border-radius:1px;transition:background .5s}
+  .hm-labels{display:flex;justify-content:space-between;
+    font-size:10px;color:var(--text3);font-family:monospace;margin-top:6px}
+
+  /* CHART */
+  canvas{width:100%!important}
+
+  /* TABLE */
+  .sp-table{width:100%;font-size:12px;font-family:monospace;border-collapse:collapse}
+  .sp-table th{color:var(--text3);text-align:left;padding:5px 8px;
+    border-bottom:1px solid var(--border);text-transform:uppercase;font-size:10px}
+  .sp-table td{padding:7px 8px;border-bottom:1px solid var(--bg3)}
+  .sp-table tr:last-child td{border-bottom:none}
+
+  /* ERROR BANNER */
+  .err-banner{background:#2d1010;border:1px solid var(--red);border-radius:8px;
+    padding:12px 16px;font-size:12px;color:var(--red);font-family:monospace;display:none}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="brand"><span>Purplle</span> Store Intelligence</div>
+    <div class="live"><span class="dot"></span>Live</div>
+    <div class="mode-badge" id="mode-badge">simulation</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:14px">
+    <div style="font-size:12px;color:var(--text3)">Brigade Road · ST1008</div>
+    <div class="clock" id="clock">--:--:--</div>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- ERROR BANNER -->
+  <div class="err-banner" id="err-banner">
+    ⚠ Cannot reach API at localhost:8000 — make sure uvicorn is running
+  </div>
+
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <span class="s-dot" id="s-api"></span><span id="s-api-txt">API</span>
+    &nbsp;|&nbsp;
+    <span class="s-dot" id="s-redis"></span><span id="s-redis-txt">Redis</span>
+    &nbsp;|&nbsp;
+    <span style="color:var(--text3)">FPS:</span>&nbsp;<span id="s-fps" style="color:var(--green)">--</span>
+    &nbsp;|&nbsp;
+    <span style="color:var(--text3)">Active tracks:</span>&nbsp;<span id="s-tracks" style="color:var(--blue)">--</span>
+    &nbsp;|&nbsp;
+    <span style="color:var(--text3)">Last update:</span>&nbsp;<span id="s-updated" style="color:var(--text2)">--</span>
+  </div>
+
+  <!-- KPI ROW -->
+  <div class="row row-4">
+    <div class="card">
+      <div class="card-title">In Store Now</div>
+      <div class="kpi-val green" id="k-instore">--</div>
+      <div class="kpi-sub" id="k-entries">-- visitors today</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Conversion Rate</div>
+      <div class="kpi-val purple" id="k-conv">--%</div>
+      <div class="kpi-sub" id="k-txn">-- transactions</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Revenue (NMV)</div>
+      <div class="kpi-val blue" id="k-nmv">₹--</div>
+      <div class="kpi-sub" id="k-gmv">GMV ₹--</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Avg Dwell Time</div>
+      <div class="kpi-val orange" id="k-dwell">--</div>
+      <div class="kpi-sub" id="k-anomalies">-- active anomalies</div>
+    </div>
+  </div>
+
+  <!-- MIDDLE ROW -->
+  <div class="row row-3">
+
+    <!-- ZONE OCCUPANCY -->
+    <div class="card">
+      <div class="card-title">Zone Occupancy</div>
+      <div id="zone-list"><div class="no-data">Loading zones…</div></div>
+    </div>
+
+    <!-- CONVERSION FUNNEL -->
+    <div class="card">
+      <div class="card-title">Conversion Funnel</div>
+      <div id="funnel-list"><div class="no-data">Loading funnel…</div></div>
+      <div style="margin-top:10px;font-size:10px;color:var(--text3);font-family:monospace">
+        Brigade Road · 24 real transactions · 10 Apr 2026
+      </div>
+    </div>
+
+    <!-- ANOMALY FEED -->
+    <div class="card">
+      <div class="card-title">Anomaly Feed</div>
+      <div class="feed" id="anomaly-feed">
+        <div class="no-data">Monitoring for anomalies…</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM ROW -->
+  <div class="row row-2">
+
+    <!-- HOURLY TRAFFIC CHART -->
+    <div class="card">
+      <div class="card-title">Hourly Traffic — 10 Apr 2026</div>
+      <canvas id="chart" height="140"></canvas>
+    </div>
+
+    <!-- SALESPERSON TABLE -->
+    <div class="card">
+      <div class="card-title">Salesperson Performance</div>
+      <table class="sp-table">
+        <thead><tr>
+          <th>Name</th><th>Code</th><th>Orders</th><th>NMV</th>
+        </tr></thead>
+        <tbody id="sp-tbody"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- HEATMAP -->
+  <div class="card">
+    <div class="card-title">Movement Heatmap — Brigade Road Store Layout</div>
+    <div class="heatmap" id="hm"></div>
+    <div class="hm-labels">
+      <span>Entrance (left)</span>
+      <span>Top shelf →</span>
+      <span>F.O.H. center</span>
+      <span>← Bottom shelf</span>
+      <span>Checkout (right)</span>
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const API = 'http://localhost:8000/api/v1';
+const ZONE_COLORS = {
+  'zone-entrance':'#1db97a','zone-top-shelf':'#9f7cf7',
+  'zone-bottom-shelf':'#4f8ef7','zone-foh':'#40c0b0',
+  'zone-makeup-unit':'#e060a0','zone-cash-counter':'#f0a030',
+  'zone-accessories-pmu':'#60b840','zone-exit':'#6070a0',
+  'zone-restricted':'#e84c4c','zone-fragrance-nail':'#e07040'
+};
+const ZONE_MAX = {
+  'zone-entrance':10,'zone-top-shelf':25,'zone-bottom-shelf':30,
+  'zone-foh':20,'zone-makeup-unit':12,'zone-cash-counter':8,
+  'zone-accessories-pmu':6,'zone-exit':8,'zone-fragrance-nail':8
+};
+
+let anomalyLog = [];
+
+// ── Clock ──────────────────────────────────────────────────────────────────
+function updateClock(){
+  document.getElementById('clock').textContent =
+    new Date().toLocaleTimeString('en-IN');
+}
+setInterval(updateClock, 1000); updateClock();
+
+// ── Format helpers ─────────────────────────────────────────────────────────
+function fmtINR(v){ return '₹' + Math.round(v||0).toLocaleString('en-IN'); }
+function fmtDwell(s){
+  s = Math.round(s||0);
+  return s < 60 ? s + 's' : Math.floor(s/60) + 'm ' + (s%60) + 's';
+}
+
+// ── Build heatmap cells once ───────────────────────────────────────────────
+const hmEl = document.getElementById('hm');
+const hmCells = [];
+for(let i=0;i<1024;i++){
+  const c = document.createElement('div');
+  c.className = 'hm-cell';
+  c.style.background = '#1a1d27';
+  hmEl.appendChild(c);
+  hmCells.push(c);
+}
+const HM_STOPS = [
+  [0,'#1a1d27'],[.05,'#0d2040'],[.2,'#0d3d80'],
+  [.4,'#1db97a'],[.65,'#f0a030'],[.85,'#e84c4c']
+];
+function hmColor(n){
+  for(let i=HM_STOPS.length-1;i>=0;i--){
+    if(n>=HM_STOPS[i][0]) return HM_STOPS[i][1];
+  }
+  return HM_STOPS[0][1];
+}
+function renderHeatmap(data){
+  if(!data||data.length!==1024) return;
+  const mx = Math.max(...data, 1);
+  data.forEach((v,i)=>{ hmCells[i].style.background = hmColor(v/mx); });
+}
+
+// ── Salesperson table (static from real data) ──────────────────────────────
+const SP_DATA = [
+  {name:'Zufishan Khazra', code:'CL2727', orders:7,  nmv:16583},
+  {name:'kasthuri v',       code:'CL2063', orders:5,  nmv:6541},
+  {name:'Shashikala .',     code:'CL1997', orders:7,  nmv:4631},
+  {name:'Priya v',          code:'CL2680', orders:3,  nmv:3665},
+  {name:'Naziya Begum',     code:'CL2541', orders:2,  nmv:3408},
+];
+(function buildSP(){
+  const tb = document.getElementById('sp-tbody');
+  SP_DATA.forEach(sp=>{
+    tb.innerHTML += `<tr>
+      <td style="color:var(--text)">${sp.name}</td>
+      <td style="color:var(--blue)">${sp.code}</td>
+      <td style="color:var(--text2)">${sp.orders}</td>
+      <td style="color:var(--green)">${fmtINR(sp.nmv)}</td>
+    </tr>`;
+  });
+})();
+
+// ── Hourly chart ───────────────────────────────────────────────────────────
+const chart = new Chart(document.getElementById('chart'),{
+  type:'bar',
+  data:{
+    labels:['12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00'],
+    datasets:[{
+      label:'Estimated Visitors',
+      data:[8,8,4,12,12,8,12,20,4,8],
+      backgroundColor:'rgba(79,142,247,.25)',
+      borderColor:'#4f8ef7',
+      borderWidth:1.5,
+      borderRadius:4,
+    }]
+  },
+  options:{
+    responsive:true,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{grid:{color:'rgba(255,255,255,.05)'},ticks:{color:'#5c6490',font:{size:10}}},
+      y:{grid:{color:'rgba(255,255,255,.05)'},ticks:{color:'#5c6490',font:{size:10}},min:0,max:25}
+    }
+  }
+});
+
+// ── Update KPIs ────────────────────────────────────────────────────────────
+function updateKPIs(m){
+  document.getElementById('k-instore').textContent  = m.total_in_store ?? '--';
+  document.getElementById('k-entries').textContent  = (m.entries_today||0) + ' visitors today';
+  document.getElementById('k-conv').textContent     = ((m.conversion_rate||0)*100).toFixed(1) + '%';
+  document.getElementById('k-txn').textContent      = (m.transactions_today||0) + ' transactions';
+  document.getElementById('k-nmv').textContent      = fmtINR(m.nmv_today||0);
+  document.getElementById('k-gmv').textContent      = 'GMV ' + fmtINR(m.gmv_today||0);
+  document.getElementById('k-dwell').textContent    = fmtDwell(m.avg_dwell_s||0);
+  document.getElementById('k-anomalies').textContent= (m.active_anomaly_count||0) + ' active anomalies';
+  document.getElementById('s-fps').textContent      = (m.fps||0).toFixed(1);
+  document.getElementById('s-tracks').textContent   = m.active_tracks ?? '--';
+  document.getElementById('s-updated').textContent  = new Date().toLocaleTimeString('en-IN');
+  document.getElementById('mode-badge').textContent = m.mode || 'unknown';
+  renderHeatmap(m.heatmap);
+}
+
+// ── Update zone bars ───────────────────────────────────────────────────────
+function updateZones(zones){
+  const el = document.getElementById('zone-list');
+  if(!zones || !Object.keys(zones).length){
+    el.innerHTML='<div class="no-data">Waiting for zone data…</div>'; return;
+  }
+  el.innerHTML = Object.entries(zones).map(([id, z])=>{
+    const max  = ZONE_MAX[id] || 20;
+    const cnt  = z.count || 0;
+    const pct  = Math.min(cnt/max*100, 100);
+    const col  = cnt >= max ? 'var(--red)' : cnt >= max*.75 ? 'var(--orange)' : (ZONE_COLORS[id]||'var(--blue)');
+    return `<div class="zone-item">
+      <div class="zone-top">
+        <span class="zone-name">${z.zone_name||id}</span>
+        <span class="zone-count">${cnt} / ${max}</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${col}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ── Update funnel ──────────────────────────────────────────────────────────
+const FUNNEL_COLORS = ['#9f7cf7','#4f8ef7','#1db97a','#f0a030'];
+function updateFunnel(f){
+  const el = document.getElementById('funnel-list');
+  if(!f||!f.stages){
+    el.innerHTML='<div class="no-data">Loading funnel…</div>'; return;
+  }
+  const entered = f.stages[0]?.count || 1;
+  el.innerHTML = f.stages.map((s,i)=>{
+    const pct = Math.round(s.count/entered*100);
+    return `<div class="funnel-row">
+      <div class="f-label">${s.label}</div>
+      <div class="f-track">
+        <div class="f-fill" style="width:${pct}%;background:${FUNNEL_COLORS[i]}">${pct}%</div>
+      </div>
+      <div class="f-count">${s.count}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── Anomaly feed ───────────────────────────────────────────────────────────
+const SEV_ICON = {critical:'🚨',high:'⚠️',medium:'ℹ️',low:'📊'};
+function updateAnomalyFeed(anomalies){
+  // Merge new anomalies
+  if(anomalies && anomalies.length){
+    anomalies.forEach(a=>{
+      if(!anomalyLog.find(x=>x.id===a.id)){
+        anomalyLog.unshift(a);
+      }
+    });
+    if(anomalyLog.length > 15) anomalyLog = anomalyLog.slice(0,15);
+  }
+  const el = document.getElementById('anomaly-feed');
+  if(!anomalyLog.length){
+    el.innerHTML='<div class="no-data">No anomalies detected</div>'; return;
+  }
+  el.innerHTML = anomalyLog.map(a=>`
+    <div class="a-item sev-${a.severity||'low'}">
+      <div class="a-icon">${SEV_ICON[a.severity]||'📌'}</div>
+      <div style="flex:1">
+        <div class="a-desc">
+          <span class="sev-tag">${(a.severity||'').toUpperCase()}</span>
+          <strong>${a.zone_name||''}</strong>${a.zone_name?' — ':''}${a.description||''}
+        </div>
+        <div class="a-meta">${new Date(a.ts||Date.now()).toLocaleTimeString('en-IN')} · ${a.action||''}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ── Status indicator ───────────────────────────────────────────────────────
+function setStatus(id, txtId, ok, label){
+  document.getElementById(id).className = 's-dot ' + (ok ? 's-ok' : 's-err');
+  document.getElementById(txtId).textContent = label + (ok ? ' ✓' : ' ✗');
+}
+
+// ── Main fetch loop ────────────────────────────────────────────────────────
+async function fetchAll(){
+  try {
+    // Health
+    const h = await fetch(API+'/health').then(r=>r.json());
+    setStatus('s-api','s-api-txt', true, 'API');
+    setStatus('s-redis','s-redis-txt', h.redis==='ok', 'Redis');
+    document.getElementById('err-banner').style.display = 'none';
+
+    // Metrics
+    try{
+      const m = await fetch(API+'/metrics').then(r=>r.json());
+      updateKPIs(m);
+    } catch(e){ console.warn('metrics',e); }
+
+    // Zones
+    try{
+      const z = await fetch(API+'/metrics/zones').then(r=>r.json());
+      updateZones(z);
+    } catch(e){ console.warn('zones',e); }
+
+    // Funnel
+    try{
+      const f = await fetch(API+'/funnel').then(r=>r.json());
+      updateFunnel(f);
+    } catch(e){ console.warn('funnel',e); }
+
+    // Anomalies
+    try{
+      const a = await fetch(API+'/anomalies?limit=10').then(r=>r.json());
+      updateAnomalyFeed(a);
+    } catch(e){ console.warn('anomalies',e); }
+
+  } catch(e){
+    setStatus('s-api','s-api-txt', false, 'API');
+    document.getElementById('err-banner').style.display = 'block';
+  }
+}
+
+// Fetch every 2 seconds
+fetchAll();
+setInterval(fetchAll, 2000);
+</script>
+</body>
+</html>
