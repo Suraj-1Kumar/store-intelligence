@@ -1,0 +1,16 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.db
+*.db-shm
+*.db-wal
+.env
+data/sales_data.csv
+outputs/
+store_intelligence.db
+yolov8s.pt
+yolov8n.pt
+*.mp4
+*.avi
+*.mov
